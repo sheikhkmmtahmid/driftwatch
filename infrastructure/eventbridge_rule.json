@@ -1,0 +1,68 @@
+{
+  "_comment": "EventBridge rule for daily DriftWatch monitoring job at 08:00 UTC. Deploy with: aws events put-rule + aws events put-targets",
+
+  "rule": {
+    "Name": "driftwatch-daily-monitor",
+    "Description": "Triggers the DriftWatch scheduled monitoring Lambda every day at 08:00 UTC",
+    "ScheduleExpression": "cron(0 8 * * ? *)",
+    "State": "ENABLED",
+    "RoleArn": "arn:aws:iam::ACCOUNT_ID:role/driftwatch-eventbridge-role"
+  },
+
+  "target": {
+    "Rule": "driftwatch-daily-monitor",
+    "Targets": [
+      {
+        "Id": "driftwatch-lambda-target",
+        "Arn": "arn:aws:lambda:us-east-1:ACCOUNT_ID:function:driftwatch",
+        "Input": "{\"source\": \"aws.events\", \"detail-type\": \"Scheduled Event\"}",
+        "RetryPolicy": {
+          "MaximumRetryAttempts": 2,
+          "MaximumEventAgeInSeconds": 3600
+        }
+      }
+    ]
+  },
+
+  "iam_role": {
+    "RoleName": "driftwatch-eventbridge-role",
+    "AssumeRolePolicyDocument": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Effect": "Allow",
+          "Principal": {
+            "Service": "scheduler.amazonaws.com"
+          },
+          "Action": "sts:AssumeRole"
+        }
+      ]
+    },
+    "InlinePolicies": {
+      "AllowLambdaInvoke": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Action": "lambda:InvokeFunction",
+            "Resource": "arn:aws:lambda:us-east-1:ACCOUNT_ID:function:driftwatch"
+          }
+        ]
+      }
+    }
+  },
+
+  "lambda_resource_policy": {
+    "_comment": "Add this to the Lambda resource policy to allow EventBridge to invoke it",
+    "StatementId": "AllowEventBridgeInvoke",
+    "Action": "lambda:InvokeFunction",
+    "Principal": "events.amazonaws.com",
+    "SourceArn": "arn:aws:events:us-east-1:ACCOUNT_ID:rule/driftwatch-daily-monitor"
+  },
+
+  "deploy_commands": [
+    "aws events put-rule --cli-input-json file://eventbridge_rule.json#rule",
+    "aws events put-targets --cli-input-json file://eventbridge_rule.json#target",
+    "aws lambda add-permission --function-name driftwatch --statement-id AllowEventBridgeInvoke --action lambda:InvokeFunction --principal events.amazonaws.com --source-arn arn:aws:events:us-east-1:ACCOUNT_ID:rule/driftwatch-daily-monitor"
+  ]
+}

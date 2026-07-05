@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <defs>
+    <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#8b5cf6"/>
+    </linearGradient>
+    <linearGradient id="sweepGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#6366f1" stop-opacity="0.2"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="2.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="dotGlow">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <clipPath id="circleClip">
+      <circle cx="100" cy="90" r="68"/>
+    </clipPath>
+  </defs>
+
+  <!-- Outer arc -->
+  <circle cx="100" cy="90" r="68" stroke="url(#arcGrad)" stroke-width="2.5" stroke-opacity="0.35" fill="none"/>
+  <!-- Inner arc -->
+  <circle cx="100" cy="90" r="46" stroke="url(#arcGrad)" stroke-width="2" stroke-opacity="0.55" fill="none"/>
+  <!-- Innermost arc -->
+  <circle cx="100" cy="90" r="26" stroke="url(#arcGrad)" stroke-width="1.5" stroke-opacity="0.75" fill="none"/>
+
+  <!-- Radar sweep sector (pie slice at ~45°) clipped to circle -->
+  <g clip-path="url(#circleClip)">
+    <path
+      d="M100 90 L148.08 41.92 A68 68 0 0 1 168 90 Z"
+      fill="url(#sweepGrad)"
+      opacity="0.22"
+    />
+  </g>
+
+  <!-- Sweep line at ~45° -->
+  <line
+    x1="100" y1="90"
+    x2="148" y2="42"
+    stroke="url(#arcGrad)"
+    stroke-width="2"
+    stroke-linecap="round"
+    filter="url(#glow)"
+    opacity="0.9"
+  />
+
+  <!-- Crosshair lines (faint) -->
+  <line x1="100" y1="22" x2="100" y2="158" stroke="#6366f1" stroke-width="0.75" stroke-opacity="0.2" stroke-dasharray="3 4"/>
+  <line x1="32" y1="90" x2="168" y2="90" stroke="#6366f1" stroke-width="0.75" stroke-opacity="0.2" stroke-dasharray="3 4"/>
+
+  <!-- Glowing dots on sweep line at r=26, 46, 68 -->
+  <!-- r=26: ~(100+26*cos(315°), 90+26*sin(-45°)) = (118.38, 71.62) -->
+  <circle cx="118.4" cy="71.6" r="4" fill="#8b5cf6" filter="url(#dotGlow)" opacity="0.95"/>
+  <circle cx="118.4" cy="71.6" r="2" fill="#ffffff" opacity="0.9"/>
+
+  <!-- r=46: ~(100+46*cos(315°), 90+46*sin(-45°)) = (132.53, 57.47) -->
+  <circle cx="132.5" cy="57.5" r="4.5" fill="#6366f1" filter="url(#dotGlow)" opacity="0.95"/>
+  <circle cx="132.5" cy="57.5" r="2.2" fill="#ffffff" opacity="0.85"/>
+
+  <!-- r=62: ~(100+62*cos(315°), 90+62*sin(-45°)) = (143.84, 46.16) -->
+  <circle cx="143.8" cy="46.2" r="3.5" fill="#a78bfa" filter="url(#dotGlow)" opacity="0.95"/>
+  <circle cx="143.8" cy="46.2" r="1.75" fill="#ffffff" opacity="0.8"/>
+
+  <!-- Centre dot -->
+  <circle cx="100" cy="90" r="3.5" fill="url(#arcGrad)" opacity="0.9"/>
+
+  <!-- Drift wave (gentle S-curve) below the radar circle -->
+  <path
+    d="M 58 162 C 72 148, 88 176, 100 162 C 112 148, 128 176, 142 162"
+    stroke="url(#arcGrad)"
+    stroke-width="2.5"
+    stroke-linecap="round"
+    fill="none"
+    opacity="0.85"
+  />
+</svg>
