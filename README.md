@@ -10,6 +10,8 @@ pinned: false
 
 # DriftWatch — ML Model Observability
 
+Built by [SKMMT](https://skmmt.rootexception.com/) &nbsp;|&nbsp; [View Demo](https://sheikhkmmtahmid-drift-watch.hf.space/)
+
 Once a model ships to production, it quietly starts degrading. The inputs drift — seasonality, user behaviour shifts, upstream data pipeline changes — and you usually don't notice until accuracy has already dropped. DriftWatch is a monitoring platform I built to catch that early, by running statistical tests on every feature after each inference batch and surfacing the results in a dashboard.
 
 The core design decision is a consensus rule: a feature is only flagged as drifted if **at least 2 of the 4 detection methods agree**. Any single method fires false alarms on normal variance. Requiring two to agree cuts the noise significantly while still catching real distributional shifts.
